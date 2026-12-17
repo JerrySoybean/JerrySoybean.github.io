@@ -11,6 +11,11 @@ nav_order: 1
 
 ## 2026
 
+[Disentangling Latent Representations by Groups, not Dimensions, via Group-wise Total Correlation](https://openreview.net/forum?id=RG5bEek0EP)  
+**Chengrui Li**, Yunmiao Wang, Yule Wang, Weihan Li, Dieter Jaeger, and Anqi Wu  
+*The Fifteenth International Conference on Learning Representations (ICLR)*, 2027  
+[[paper]](https://openreview.net/pdf?id=RG5bEek0EP)  [[arXiv]](https://arxiv.org/abs/2502.02279)  [[code]]()  [[slides]]()  [[video]]()  [[poster]]()
+
 [Learning When Visual Context Matters for Mouse Behavior Analysis]()  
 Weihan Li, Jingyang Ke, Qinheng Pu, Yule Wang, **Chengrui Li**, and Anqi Wu  
 *The Fortieth Annual Conference on Neural Information Processing Systems (NeurIPS)*, 2026  
@@ -38,11 +43,6 @@ Yule Wang, Joseph Yu, **Chengrui Li**, Weihan Li, and Anqi Wu
 [[paper]](https://openreview.net/pdf?id=pWX9PUbqPj)  [[arXiv]](https://arxiv.org/abs/2510.02182)  [[code]]()  [[slides]]()  [[video]]()  [[poster]]()
 
 ## 2025
-[A Revisit of Total Correlation in Disentangled Variational Auto-Encoder with Partial Disentanglement]()  
-**Chengrui Li**, Yunmiao Wang, Yule Wang, Weihan Li, Dieter Jaeger, and Anqi Wu  
-*arXiv:2502.02279*, 2025  
-[[paper]]()  [[arXiv]](https://arxiv.org/abs/2502.02279)  [[code]]()  [[slides]]()  [[video]]()  [[poster]]()
-
 [Learning Time-Varying Multi-Region Brain Communications via Scalable Markovian Gaussian Processes](https://openreview.net/forum?id=pOAEfqa26i)  
 Weihan Li, Yule Wang, **Chengrui Li**, and Anqi Wu  
 *The Forty-second International Conference on Machine Learning (ICML)*, 2025 [**Oral: 1.0%**]  
