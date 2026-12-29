@@ -1,0 +1,88 @@
+name: Publish verified website
+run-name: Pages ${{ inputs.tag }}
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Temporary site release
+        type: string
+        required: true
+      sha256:
+        description: SHA-256 of site.zip
+        type: string
+        required: true
+      publish:
+        description: Deploy to Pages after verification
+        type: boolean
+        default: false
+
+permissions: {}
+concurrency:
+  group: personal-pages
+  cancel-in-progress: false
+
+jobs:
+  package:
+    if: github.repository_id == '1516520939' && github.ref == 'refs/heads/main' && github.actor == 'JerrySoybean'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Get the verified package
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+          EXPECTED: ${{ inputs.sha256 }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^site-[a-f0-9]{24}$ ]]
+          [[ "$EXPECTED" =~ ^[a-f0-9]{64}$ ]]
+          gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p site.zip
+          printf '%s  site.zip\n' "$EXPECTED" | sha256sum --check -
+      - name: Extract static content without executing it
+        shell: python
+        run: |
+          from pathlib import Path
+          import stat, zipfile
+          dest = Path("public")
+          dest.mkdir()
+          with zipfile.ZipFile("site.zip") as z:
+              for entry in z.infolist():
+                  p = Path(entry.filename)
+                  if (p.is_absolute() or ".." in p.parts or "\\" in entry.filename
+                          or stat.S_ISLNK(entry.external_attr >> 16) or entry.is_dir()
+                          or any(x.startswith(".") for x in p.parts if x != ".nojekyll")
+                          or p.suffix.lower() in {".tex", ".aux", ".log", ".py", ".cmd", ".env", ".zip"}):
+                      raise ValueError("Invalid public path")
+                  f = dest / p
+                  f.parent.mkdir(exist_ok=True, parents=True)
+                  with f.open("xb") as out:
+                      out.write(z.read(entry))
+          for target in ("index.html", "zh/index.html", "assets/pdf/CV.pdf", "assets/pdf/CV_zh.pdf",
+                         "assets/pdf/resume.pdf", "assets/pdf/resume_zh.pdf",
+                         "assets/pdf/undergraduate-thesis.pdf"):
+              if not (dest / target).is_file():
+                  raise ValueError("Missing " + target)
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
+        with:
+          path: public
+          retention-days: 1
+          include-hidden-files: true
+
+  deploy:
+    if: inputs.publish && github.repository == 'JerrySoybean/JerrySoybean.github.io'
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - name: Deploy GitHub Pages artifact
+        id: pages
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
